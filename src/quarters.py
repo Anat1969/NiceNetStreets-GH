@@ -48,7 +48,7 @@ def letter_order(name):
 
 def load():
     d = json.load(open(ROOT / 'data/osm/ashdod.json', encoding='utf-8'))
-    ways = [{'hw': w['hw'], 'name': w['name'], 'line': LineString(to_m(w['pts']))}
+    ways = [{'hw': w['hw'], 'name': w['name'], 'uc': w.get('uc', 0), 'line': LineString(to_m(w['pts']))}
             for w in d['ways']]
     outer = [LineString(to_m(p)) for p in d['boundary']]
     city = unary_union(list(polygonize(unary_union(outer))))
@@ -79,6 +79,7 @@ def derive(ways, city, coast, places):
     cells = [f for f in polygonize(unary_union(art + [city.boundary] + coast))
              if f.representative_point().within(city)]
     res = {}
+    absorbed = {}
     free_cells = []
     open_cells = []
     for f in cells:
@@ -122,6 +123,14 @@ def derive(ways, city, coast, places):
     # שולי העיר, שהרחובות הראשיים לא סוגרים: השטח הבנוי מתחלק לפי הנקודה הקרובה
     for f, inside in open_cells:
         todo = [(n, p) for n, p in inside if n not in res]
+        # רובע ממוספר גובר על שם לא ממוספר שצמוד אליו, כמו בתאים הסגורים
+        for n, p in list(todo):
+            if is_lettered(n):
+                continue
+            host = [m for m, q in todo if is_lettered(m) and q.distance(p) < 900]
+            if host:
+                todo.remove((n, p))
+                absorbed.setdefault(host[0], []).append(n)
         if not todo:
             continue
         lines = [street[i] for i in tree.query(f) if street[i].intersects(f)]
@@ -137,7 +146,7 @@ def derive(ways, city, coast, places):
             reg = next((r for r in regions if r.contains(p)), None)
             if reg is None:
                 continue
-            g = built.intersection(reg).intersection(p.buffer(1300))
+            g = built.intersection(reg).intersection(p.buffer(1700 if n in absorbed else 1300))
             parts = list(g.geoms) if hasattr(g, 'geoms') else [g]
             parts = [q for q in parts if q.geom_type == 'Polygon' and q.area > 2e4]
             if not parts:
@@ -161,7 +170,7 @@ def derive(ways, city, coast, places):
         n2 = rename.get(n, n)
         if n2 is None or n2 == '':
             continue
-        out.append({'name': n2, 'poly': f, 'density': density(f)})
+        out.append({'name': n2, 'poly': f, 'density': density(f), 'absorbed': absorbed.get(n, [])})
     out.sort(key=lambda q: (letter_order(q['name']), q['name']))
     return out
 

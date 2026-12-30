@@ -119,6 +119,7 @@ body.p-print #print,body.p-compare #compare{display:block}
   <h3>מה עובדה ומה הערכה</h3>
   <p><b>עובדה:</b> הרחובות ונקודות השם של הרבעים מ-OpenStreetMap, נכון ל-30.12.2026.<br>
   <b>הערכה:</b> גבולות הרבעים. במפה הפתוחה אין להם גבול, ולכן הם נגזרו מהתאים שיוצרים הרחובות הראשיים. ברבעים שבשולי העיר הגבול הוא מעטפת של השטח הבנוי.<br>
+  <b>השערה:</b> רובע י"ד נמצא בבנייה. החלק שלו נבנה מרחובות קיימים ומרחובות שמסומנים במפה כ"בבנייה", וכולל את האזור שהמפה מסמנת "מטרופול".<br>
   <b>לא נבדק:</b> הקבצים לא נפתחו ב-Bambu Studio ולא הודפסו. נבדק שכל גוף סגור ושהמידות נכונות.</p>
   <p class="src">נתוני המפה: © תורמי OpenStreetMap, ברישיון ODbL.</p>
 </section>
@@ -143,7 +144,8 @@ function show(i){
   document.querySelectorAll('#map .pc').forEach(g=>g.classList.toggle('sel',+g.dataset.i===i));
   document.querySelectorAll('#strip figure').forEach((f,k)=>f.classList.toggle('sel',k===i));
   $('#qname').textContent=q.name;
-  $('#qsub').textContent=`${nf(d.area_ha)} הקטר, ${nf(d.street_km)} ק"מ רחובות פנימיים`;
+  $('#qsub').innerHTML=`${nf(d.area_ha)} הקטר, ${nf(d.street_km)} ק"מ רחובות פנימיים`+(d.uc_km>0?`, מתוכם <b>${nf(d.uc_km)} ק"מ בבנייה</b>`:'')
+    +(q.absorbed&&q.absorbed.length?`<br><b>השערה:</b> החלק כולל את האזור שמסומן במפה "${q.absorbed.join(', ')}"`:'');
   $('#qmedal').src=`site/svg/${q.id}-medal.svg`;$('#qmedal').alt='תבנית הרחובות של '+q.name;
   $('#qrose').innerHTML=rose(d.rose);
   $('#qmetrics').innerHTML=[[nf(d.density),'מטר רחוב להקטר'],[nf(d.junctions),'צמתים'],[Math.round(d.dead_share*100)+'%','ללא מוצא'],[d.entropy.toFixed(2),'פיזור כיוונים']]

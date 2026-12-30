@@ -86,6 +86,7 @@ def dna(ways, poly):
     """מדדי תבנית התנועה של רובע."""
     deg = {}
     length = 0.0
+    uc = 0.0
     bins = np.zeros(18)
     inner = poly.buffer(-15)
     for w in ways:
@@ -98,6 +99,8 @@ def dna(ways, poly):
                 continue
             seg = math.hypot(b[0] - a[0], b[1] - a[1])
             length += seg
+            if w.get('uc'):
+                uc += seg
             ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 180
             bins[int(ang // 10) % 18] += seg
             for p in (a, b):
@@ -113,6 +116,7 @@ def dna(ways, poly):
     return {
         'area_ha': round(ha, 1),
         'street_km': round(length / 1000, 1),
+        'uc_km': round(uc / 1000, 1),               # מתוכם רחובות בבנייה
         'density': round(length / ha, 0),            # מטר רחוב להקטר
         'junctions': three + four,
         'cross_share': round(four / max(1, three + four), 2),   # חלק הצמתים בארבע זרועות
@@ -326,7 +330,7 @@ def build():
                 x0b, y0b, x1b, y1b = p['body'].bounds
                 meta['quarters'].append({
                     'id': slug(i), 'name': q['name'], 'short': p['short'],
-                    'lettered': Q.is_lettered(q['name']),
+                    'lettered': Q.is_lettered(q['name']), 'absorbed': q['absorbed'],
                     'size_mm': [round(x1b - x0b), round(y1b - y0b)],
                     'dna': dna(ways, q['poly'])})
     (SITE / 'data.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
