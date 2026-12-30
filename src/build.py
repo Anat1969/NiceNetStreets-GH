@@ -30,6 +30,8 @@ LABEL_DEPTH = 0.4  # חריטת השם בגב החלק
 TRAY_BASE = 1.0
 CLEAR = 0.2        # מרווח בין חלק לצלע המגש, לכל צד
 BED = 256.0
+BASE_COLOR = '#14213D'   # כחול נייבי: הרצפה, הרחובות והמגש
+TOP_COLOR = '#FFFFFF'    # לבן: הבלוקים המובלטים
 
 PRESETS = {
     # שם: (קנה מידה, תיאור)
@@ -206,15 +208,18 @@ def piece_meshes(p):
 
 def write_3mf(path, objects):
     """objects: רשימה של (שם, [(שם חלק, mesh), ...]). כל אובייקט נשמר עם חלקיו, לשני צבעים."""
-    res, build, oid = [], [], 1
+    res = [f'<basematerials id="1000"><base name="בסיס" displaycolor="{BASE_COLOR}"/>'
+           f'<base name="הבלטה" displaycolor="{TOP_COLOR}"/></basematerials>']
+    build, oid = [], 1
     for name, parts in objects:
         comp = []
         for pname, m in parts:
+            mat = 1 if pname == 'רחובות' else 0
             if m is None:
                 continue
             v = ''.join(f'<vertex x="{x:.3f}" y="{y:.3f}" z="{z:.3f}"/>' for x, y, z in m.vertices)
             t = ''.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
-            res.append(f'<object id="{oid}" name="{pname}" type="model"><mesh><vertices>{v}</vertices>'
+            res.append(f'<object id="{oid}" name="{pname}" type="model" pid="1000" pindex="{mat}"><mesh><vertices>{v}</vertices>'
                        f'<triangles>{t}</triangles></mesh></object>')
             comp.append(oid)
             oid += 1
@@ -278,7 +283,8 @@ def build():
         d.mkdir(parents=True)
     presets = dict(PRESETS)
     presets['plate'] = (fit_scale(qs), presets['plate'][1])
-    meta = {'presets': {}, 'quarters': []}
+    meta = {'presets': {}, 'quarters': [], 'colors': {'base': BASE_COLOR, 'top': TOP_COLOR}}
+    sizes = {}
     for key, (den, desc) in presets.items():
         g = geometry(ways, qs, den)
         pdir = OUT / key
@@ -306,8 +312,10 @@ def build():
                 r = extrude([q for rr in g['ridges'] for q in polys(rr.intersection(cell))],
                             TRAY_BASE, TRAY_BASE + THICK)
                 if b is not None:
-                    tiles.append((f'מגש {len(tiles) + 1}', [('בסיס', b), ('שלד', r)]))
+                    tiles.append((f'מגש {len(tiles) + 1}', [('בסיס', b), ('שלד', r)]))  # שניהם בצבע הבסיס
         write_3mf(pdir / 'tray.3mf', tiles)
+        sizes[key] = [[round(p['body'].bounds[2] - p['body'].bounds[0]), round(p['body'].bounds[3] - p['body'].bounds[1])]
+                      for p in g['pieces']]
         meta['presets'][key] = {
             'scale': den, 'desc': desc, 'tiles': len(tiles),
             'size_mm': [round(x1 - x0), round(y1 - y0)],
@@ -333,6 +341,8 @@ def build():
                     'lettered': Q.is_lettered(q['name']), 'absorbed': q['absorbed'],
                     'size_mm': [round(x1b - x0b), round(y1b - y0b)],
                     'dna': dna(ways, q['poly'])})
+    for i, q in enumerate(meta['quarters']):
+        q['sizes'] = {k: v[i] for k, v in sizes.items()}
     (SITE / 'data.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
     gj = {'type': 'FeatureCollection', 'features': [
         {'type': 'Feature', 'properties': {'name': q['name']},
