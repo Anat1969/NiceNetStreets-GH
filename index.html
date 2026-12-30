@@ -13,6 +13,13 @@ header a.home{font-weight:800;font-size:20px;color:var(--ink);text-decoration:no
 header .insight{font-size:15px;color:var(--mute);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .insight b{color:var(--ink);background:#fff3a3;padding:0 4px}
 nav{display:flex;gap:6px}
+details.dl{position:relative}
+details.dl summary{list-style:none;cursor:pointer;background:var(--acc);color:#fff;font-size:14px;font-weight:700;padding:9px 14px;box-shadow:0 1px 2px rgba(0,0,0,.2);white-space:nowrap}
+details.dl summary::-webkit-details-marker{display:none}
+#dlmenu{position:absolute;top:calc(100% + 6px);right:0;left:auto;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.18);min-width:270px;z-index:9}
+#dlmenu a{display:block;padding:12px 14px;color:var(--ink);text-decoration:none;font-size:15px}
+#dlmenu a:hover{background:var(--soft)}
+#dlmenu span{font-size:12px;color:var(--mute)}
 .pick{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
 .pick input{width:34px;height:34px;border:0;padding:0;background:none;cursor:pointer}
 button,a.btn{font:inherit;font-size:14px;font-weight:600;border:0;background:var(--soft);color:var(--ink);padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 1px 2px rgba(0,0,0,.12);transition:transform .12s,box-shadow .12s,background .12s}
@@ -81,6 +88,7 @@ body.p-print #print,body.p-compare #compare{display:block}
     <button data-p="compare">השוואה</button>
     <button data-p="print">הדפסה</button>
   </nav>
+  <details class="dl"><summary>הורדת הפאזל להדפסה</summary><div id="dlmenu"></div></details>
   <label class="pick" title="צבע הבסיס">בסיס <input type="color" id="basec" value="#14213d"></label>
 </header>
 
@@ -106,17 +114,20 @@ body.p-print #print,body.p-compare #compare{display:block}
 <section class="page" id="print">
   <h2>מהמסך למדפסת</h2>
   <p><mark>הרחובות הראשיים הם קווי החיתוך של הפאזל.</mark> הם נשארים במגש כשלד מובלט, וכל רובע מתיישב ביניהם. הרחובות הפנימיים חרוטים בכל חלק.</p>
-  <div class="card" id="ready" style="margin-top:10px"></div>
+  <h3>מוכן להדפסה: לוח וחלקים</h3>
+  <p>הכול כבר ממוקם על משטח של 256 מ"מ, בלי סיבוב. <b>החלקים ארוזים יחד למינימום משטחים.</b> הלוח מודפס בנפרד, כי הוא בצבע אחד והחלקים מחליפים צבע בגובה 0.8 מ"מ.</p>
+  <div class="cards" id="ready"></div>
+  <h3>קבצים גולמיים, לסידור עצמי</h3>
   <div class="cards" id="presets"></div>
   <h3>הדפסה ב-Bambu Studio</h3>
   <ol>
-    <li>פותחים את <b>puzzle-all.3mf</b>. כל החלקים נטענים במקומם במפה.</li>
-    <li>לוחצים <b>Arrange</b>. בקנה המידה הגדול החלקים מתפזרים על כמה משטחים.</li>
+    <li>פותחים קובץ <b>pieces</b>. החלקים כבר מסודרים על המשטח.</li>
+    <li>לא לוחצים Arrange, כדי שהחלקים לא יסתובבו.</li>
     <li>שכבה <b>0.2 מ"מ</b>, זרבובית <b>0.4</b>. בגרסת המשטח האחד עדיף זרבובית <b>0.2</b>, כי הרחובות ברוחב חצי מילימטר.</li>
     <li><b>הצבעים:</b> הבסיס ב<b>כחול נייבי</b> וההבלטה ב<b>לבן</b>. הרחובות נראים בצבע הבסיס. צבע הבסיס הוא החוט שטוענים, ואפשר להחליף אותו. הבורר "בסיס" בראש הדף מראה איך ייראה כל צבע.</li>
     <li><b>בלי AMS:</b> מתחילים בחוט הבסיס, ומוסיפים החלפת חוט ללבן בגובה <b>0.8 מ"מ</b>.</li>
     <li><b>עם AMS:</b> בכל חלק שני גופים. "רצפה" מקבל את צבע הבסיס, ו"רחובות" (הבלוקים המובלטים) מקבל לבן.</li>
-    <li>את <b>tray.3mf</b> מדפיסים בנפרד, <b>כולו בצבע הבסיס</b>. כך הרחובות הראשיים נראים באותו צבע כמו הרחובות הפנימיים. בקנה המידה 1:15,000 הוא מחולק לאריחים שמודבקים זה לזה.</li>
+    <li>את הלוח (<b>tray</b>) מדפיסים בנפרד, <b>כולו בצבע הבסיס</b>. כך הרחובות הראשיים נראים באותו צבע כמו הרחובות הפנימיים. בקנה המידה 1:15,000 הוא מחולק לאריחים שמודבקים זה לזה.</li>
   </ol>
   <h3>מידות</h3>
   <p>עובי חלק <b>2 מ"מ</b>: רצפה <b>0.8</b> וחריטה <b>1.2</b>. שם הרובע חרוט בגב החלק, בכתב ראי, בעומק <b>0.4</b>. מרווח בין חלק למגש <b>0.2 מ"מ</b> לכל צד.</p>
@@ -193,14 +204,15 @@ async function init(){
     <a class="btn main" href="models/ashdod-puzzle-${k}.zip" download>כל הקבצים</a>
     <a class="btn" href="models/${k}/puzzle-all.3mf" download="puzzle-all-${k}.3mf">החלקים</a>
     <a class="btn" href="models/${k}/tray.3mf" download="tray-${k}.3mf">המגש</a></div>`).join('');
-  const R=D.ready;$('#ready').innerHTML=`<b class="big">מוכן להדפסה: 1:${nf(R.scale)}, שני משטחים</b>
-    הכול כבר ממוקם במרכז משטח של 256 מ"מ, בלי סיבוב. פותחים ומדפיסים.<br>
-    <b>משטח 1:</b> כל ${D.quarters.length} החלקים, ${R.pieces_mm[0]} על ${R.pieces_mm[1]} מ"מ. <b>משטח 2:</b> המגש, ${R.tray_mm[0]} על ${R.tray_mm[1]} מ"מ.
-    <b>ניסיון:</b> רובע ט' ופינת המגש שלו, ${R.test_mm[0]} על ${R.test_mm[1]} מ"מ.<br><br>
-    <a class="btn main" href="models/ashdod-ready-1-30000.zip" download>שלושת הקבצים</a>
-    <a class="btn" href="${R.dir}/test-rova-tet.3mf" download>ניסיון</a>
-    <a class="btn" href="${R.dir}/plate-1-pieces.3mf" download>משטח 1: חלקים</a>
-    <a class="btn" href="${R.dir}/plate-2-tray.3mf" download>משטח 2: מגש</a>`;
+  const rd=R=>`<b class="big">1:${nf(R.scale)}: ${R.piece_plates+R.tray_plates} משטחים</b>
+    גודל הפאזל <b>${R.size_mm[0]} על ${R.size_mm[1]} מ"מ</b>.
+    <b>${R.piece_plates}</b> ${R.piece_plates>1?'משטחי חלקים':'משטח חלקים'} ו-<b>${R.tray_plates}</b> ${R.tray_plates>1?'משטחי לוח':'משטח לוח'}.
+    ניסיון: ${R.test_mm[0]} על ${R.test_mm[1]} מ"מ.<br><br>
+    <a class="btn main" href="${R.zip}" download>כל הפאזל · ${R.zip_mb} MB</a>
+    <a class="btn" href="${R.dir}/test.3mf" download="test-1-${R.scale}.3mf">ניסיון</a>
+    ${R.files.map((f,i)=>`<a class="btn" href="${R.dir}/${f.f}" download="${f.f.replace('.3mf','')}-1-${R.scale}.3mf">${f.kind==='tray'?'לוח':'חלקים'} ${f.f.match(/\d+/)[0]}${f.kind==='pieces'?' ('+f.n+')':''}</a>`).join(' ')}`;
+  $('#ready').innerHTML=D.ready.map(R=>`<div class="card">${rd(R)}</div>`).join('');
+  $('#dlmenu').innerHTML=D.ready.map(R=>`<a href="${R.zip}" download><b>1:${nf(R.scale)}</b> · ${R.size_mm[0]} על ${R.size_mm[1]} מ"מ<br><span>לוח וחלקים, ${R.piece_plates+R.tray_plates} משטחים · ${R.zip_mb} MB</span></a>`).join('');
   table();show(0);
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.p?'p-'+b.dataset.p:'';
     document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b))});

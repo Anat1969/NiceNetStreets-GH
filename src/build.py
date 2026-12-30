@@ -316,37 +316,79 @@ def build():
         write_3mf(pdir / 'tray.3mf', tiles)
         sizes[key] = [[round(p['body'].bounds[2] - p['body'].bounds[0]), round(p['body'].bounds[3] - p['body'].bounds[1])]
                       for p in g['pieces']]
-        if key == 'plate':
-            # קבצים מוכנים: הכול ממוקם במרכז משטח ההדפסה, בלי סיבוב
-            rdir = OUT / 'ready-1-30000'
-            rdir.mkdir()
-            sh = [BED / 2 - (x0 + x1) / 2, BED / 2 - (y0 + y1) / 2, 0]
+        # קבצים מוכנים: הכול ממוקם על משטח ההדפסה, בלי סיבוב
+        rdir = OUT / f'ready-1-{den}'
+        rdir.mkdir()
 
-            def moved(objects, d):
-                return [(n, [(pn, m.copy().apply_translation(d) if m is not None else None) for pn, m in parts])
-                        for n, parts in objects]
-            write_3mf(rdir / 'plate-1-pieces.3mf', moved(objs, sh))
-            write_3mf(rdir / 'plate-2-tray.3mf', moved(tiles, sh))
-            # ניסיון: רובע אחד ופינת המגש שלו, זה לצד זה
-            ti = next(i for i, p in enumerate(g['pieces']) if p['name'] == "רובע ט'")
-            tp = g['pieces'][ti]
-            bx = box(*tp['body'].buffer(4.5).bounds)
-            tb = extrude(polys(g['tray_out'].intersection(bx)), 0, TRAY_BASE)
-            tr = extrude([q for rr in g['ridges'] for q in polys(rr.intersection(bx))], TRAY_BASE, TRAY_BASE + THICK)
-            w = bx.bounds[2] - bx.bounds[0]
-            c0 = [(bx.bounds[0] + bx.bounds[2]) / 2, (bx.bounds[1] + bx.bounds[3]) / 2]
-            left = [BED / 2 - w / 2 - 3 - c0[0], BED / 2 - c0[1], 0]
-            right = [BED / 2 + w / 2 + 3 - c0[0], BED / 2 - c0[1], 0]
-            write_3mf(rdir / 'test-rova-tet.3mf',
-                      moved([objs[ti]], left) + moved([('פינת מגש', [('בסיס', tb), ('שלד', tr)])], right))
-            pb = unary_union([p['body'] for p in g['pieces']]).bounds
-            meta['ready'] = {'scale': den, 'dir': 'models/ready-1-30000',
-                             'pieces_mm': [round(pb[2] - pb[0]), round(pb[3] - pb[1])],
-                             'tray_mm': [round(x1 - x0), round(y1 - y0)],
-                             'test_mm': [round(2 * w + 6), round(bx.bounds[3] - bx.bounds[1])]}
-            with zipfile.ZipFile(OUT / 'ashdod-ready-1-30000.zip', 'w', zipfile.ZIP_STORED) as z:
-                for f in sorted(rdir.glob('*.3mf')):
-                    z.write(f, f.name)
+        def moved(objects, d):
+            return [(n, [(pn, m.copy().apply_translation(d) if m is not None else None) for pn, m in parts])
+                    for n, parts in objects]
+        margin = 5.0
+        use = BED - 2 * margin
+        pb = unary_union([p['body'] for p in g['pieces']]).bounds
+        if pb[2] - pb[0] <= use and pb[3] - pb[1] <= use:
+            # כל החלקים נכנסים במקומם במפה: משטח אחד
+            sh = [BED / 2 - (pb[0] + pb[2]) / 2, BED / 2 - (pb[1] + pb[3]) / 2, 0]
+            plates = [moved(objs, sh)]
+        else:
+            # אריזה בשורות, מהגבוה לנמוך, בלי סיבוב. כל חלק נכנס למקום הראשון שמתאים לו.
+            order = sorted(range(len(objs)), key=lambda i: -(g['pieces'][i]['body'].bounds[3] - g['pieces'][i]['body'].bounds[1]))
+            shelves = []   # לכל משטח: רשימת שורות [y, גובה, x הבא]
+            placed = []
+            for i in order:
+                bb = g['pieces'][i]['body'].bounds
+                w, h = bb[2] - bb[0], bb[3] - bb[1]
+                spot = None
+                for pi, rows in enumerate(shelves):
+                    for r in rows:
+                        if h <= r[1] and r[2] + w <= BED - margin:
+                            spot = (pi, r)
+                            break
+                    if spot is None:
+                        top = rows[-1][0] + rows[-1][1] + 3
+                        if top + h <= BED - margin:
+                            rows.append([top, h, margin])
+                            spot = (pi, rows[-1])
+                    if spot:
+                        break
+                if spot is None:
+                    shelves.append([[margin, h, margin]])
+                    spot = (len(shelves) - 1, shelves[-1][0])
+                pi, r = spot
+                placed.append((pi, i, [r[2] - bb[0], r[0] - bb[1], 0]))
+                r[2] += w + 3
+            plates = [[] for _ in shelves]
+            for pi, i, d in placed:
+                plates[pi] += moved([objs[i]], d)
+        files = []
+        for k, pl in enumerate(plates):
+            write_3mf(rdir / f'pieces-{k + 1}.3mf', pl)
+            files.append({'f': f'pieces-{k + 1}.3mf', 'kind': 'pieces', 'n': len(pl)})
+        for k, t in enumerate(tiles):
+            m0 = t[1][0][1]
+            c = (m0.bounds[0] + m0.bounds[1]) / 2
+            write_3mf(rdir / f'tray-{k + 1}.3mf', moved([t], [BED / 2 - c[0], BED / 2 - c[1], 0]))
+            files.append({'f': f'tray-{k + 1}.3mf', 'kind': 'tray', 'n': 1})
+        # ניסיון: רובע אחד ופינת המגש שלו, זה לצד זה
+        ti = next(i for i, p in enumerate(g['pieces']) if p['name'] == "רובע ט'")
+        bx = box(*g['pieces'][ti]['body'].buffer(4.5).bounds)
+        tb = extrude(polys(g['tray_out'].intersection(bx)), 0, TRAY_BASE)
+        tr = extrude([q for rr in g['ridges'] for q in polys(rr.intersection(bx))], TRAY_BASE, TRAY_BASE + THICK)
+        w = bx.bounds[2] - bx.bounds[0]
+        c0 = [(bx.bounds[0] + bx.bounds[2]) / 2, (bx.bounds[1] + bx.bounds[3]) / 2]
+        write_3mf(rdir / 'test.3mf',
+                  moved([objs[ti]], [BED / 2 - w / 2 - 3 - c0[0], BED / 2 - c0[1], 0]) +
+                  moved([('פינת מגש', [('בסיס', tb), ('שלד', tr)])], [BED / 2 + w / 2 + 3 - c0[0], BED / 2 - c0[1], 0]))
+        zname = f'ashdod-ready-1-{den}.zip'
+        with zipfile.ZipFile(OUT / zname, 'w', zipfile.ZIP_STORED) as z:
+            for f in sorted(rdir.glob('*.3mf')):
+                z.write(f, f.name)
+        meta.setdefault('ready', []).append({
+            'scale': den, 'dir': f'models/ready-1-{den}', 'zip': f'models/{zname}',
+            'zip_mb': round((OUT / zname).stat().st_size / 1e6, 1), 'files': files,
+            'piece_plates': len(plates), 'tray_plates': len(tiles),
+            'size_mm': [round(x1 - x0), round(y1 - y0)],
+            'test_mm': [round(2 * w + 6), round(bx.bounds[3] - bx.bounds[1])]})
         meta['presets'][key] = {
             'scale': den, 'desc': desc, 'tiles': len(tiles),
             'size_mm': [round(x1 - x0), round(y1 - y0)],
