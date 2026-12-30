@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>טביעת רחוב: פאזל הרבעים של אשדוד</title>
+<style>
+:root{--ink:#111;--mute:#6b6b6b;--line:#e9e9e9;--acc:#c2410c;--bg:#fff;--soft:#f5f4f1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Heebo","Assistant","Segoe UI",Arial,sans-serif}
+header{height:56px;display:flex;align-items:center;gap:20px;padding:0 24px;position:sticky;top:0;background:#fff;z-index:5;box-shadow:0 1px 0 var(--line)}
+header a.home{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+header .insight{font-size:15px;color:var(--mute);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .insight b{color:var(--ink);background:#fff3a3;padding:0 4px}
+nav{display:flex;gap:6px}
+button,a.btn{font:inherit;font-size:14px;font-weight:600;border:0;background:var(--soft);color:var(--ink);padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 1px 2px rgba(0,0,0,.12);transition:transform .12s,box-shadow .12s,background .12s}
+button:hover,a.btn:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.16)}
+button.on{background:var(--ink);color:#fff}
+a.btn.main{background:var(--acc);color:#fff}
+main{display:grid;grid-template-columns:1.618fr 1fr;gap:28px;padding:18px 24px;height:calc(100vh - 56px - 132px);min-height:420px}
+#map{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
+#map svg{height:100%;width:100%}
+#map .tray{fill:#1c1c1c}
+#map .pc .body{fill:#e7e2d8;transition:fill .15s}
+#map .pc .st{fill:#1c1c1c}
+#map .pc{cursor:pointer}
+#map .pc:hover .body{fill:#f6d9c7}
+#map .pc.sel .body{fill:var(--acc)}
+#map .pc.sel .st{fill:#fff}
+#map .hint{position:absolute;bottom:0;right:0;font-size:13px;color:var(--mute)}
+aside{display:flex;flex-direction:column;min-height:0;gap:10px}
+aside h1{margin:0;font-size:38px;line-height:1.05}
+aside .sub{color:var(--mute);font-size:14px}
+.medal{flex:1;min-height:120px;display:flex;gap:14px;align-items:center}
+.medal img{height:100%;max-height:320px;aspect-ratio:1;object-fit:contain}
+.rose{width:120px;height:120px;flex:none}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.metrics div{background:var(--soft);padding:8px 10px}
+.metrics b{display:block;font-size:22px}
+.metrics span{font-size:12px;color:var(--mute)}
+.read{font-size:15px;line-height:1.5;margin:0}
+.dl{display:flex;gap:6px;flex-wrap:wrap}
+#strip{height:132px;display:flex;gap:4px;padding:8px 24px 12px;overflow-x:auto;box-shadow:0 -1px 0 var(--line)}
+#strip figure{margin:0;flex:none;width:92px;text-align:center;cursor:pointer;padding:4px;transition:background .12s}
+#strip figure:hover{background:var(--soft)}
+#strip figure.sel{background:#fbe3d6}
+#strip img{width:80px;height:80px}
+#strip figcaption{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+section.page{display:none;padding:24px;max-width:980px;margin:0 auto;line-height:1.65;font-size:16px}
+section.page h2{font-size:30px;margin:0 0 8px}
+section.page h3{font-size:19px;margin:22px 0 4px}
+section.page ol{padding-inline-start:22px;margin:6px 0}
+section.page mark{background:#fff3a3}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.card{background:var(--soft);padding:16px}
+.card b.big{font-size:22px;display:block}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{cursor:pointer;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+.src{font-size:13px;color:var(--mute)}
+body.p-print main,body.p-print #strip,body.p-compare main,body.p-compare #strip{display:none}
+body.p-print #print,body.p-compare #compare{display:block}
+@media(max-width:820px){
+ header{height:auto;flex-wrap:wrap;padding:10px 14px;gap:8px}header .insight{order:3;flex-basis:100%;white-space:normal}
+ main{grid-template-columns:1fr;height:auto;padding:12px 14px}#map{height:62vh}
+ aside h1{font-size:30px}.metrics{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}
+ #strip{padding:8px 14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="./">טביעת רחוב</a>
+  <div class="insight" id="insight"></div>
+  <nav>
+    <button data-p="" class="on">הפאזל</button>
+    <button data-p="compare">השוואה</button>
+    <button data-p="print">הדפסה</button>
+  </nav>
+</header>
+
+<main>
+  <div id="map"><div class="hint">לחיצה על רובע מציגה את התבנית שלו</div></div>
+  <aside>
+    <div><h1 id="qname"></h1><div class="sub" id="qsub"></div></div>
+    <div class="medal"><img id="qmedal" alt=""><svg class="rose" id="qrose" viewBox="-60 -60 120 120"></svg></div>
+    <div class="metrics" id="qmetrics"></div>
+    <p class="read" id="qread"></p>
+    <div class="dl" id="qdl"></div>
+  </aside>
+</main>
+<div id="strip"></div>
+
+<section class="page" id="compare">
+  <h2>כל רובע, חתימה אחרת</h2>
+  <p>ארבעה מדדים מחושבים מרשת הרחובות הפנימית של כל רובע. לחיצה על כותרת ממיינת.</p>
+  <table id="tbl"></table>
+  <p class="src"><b>צפיפות:</b> מטר רחוב להקטר. <b>צמתים:</b> מפגשים של שלושה רחובות ומעלה. <b>ללא מוצא:</b> חלק הקצוות העיוורים מכלל הצמתים והקצוות. <b>פיזור כיוונים:</b> 0 הוא רשת ישרה בשני כיוונים, 1 הוא רחובות לכל הכיוונים.</p>
+</section>
+
+<section class="page" id="print">
+  <h2>מהמסך למדפסת</h2>
+  <p><mark>הרחובות הראשיים הם קווי החיתוך של הפאזל.</mark> הם נשארים במגש כשלד מובלט, וכל רובע מתיישב ביניהם. הרחובות הפנימיים חרוטים בכל חלק.</p>
+  <div class="cards" id="presets"></div>
+  <h3>הדפסה ב-Bambu Studio</h3>
+  <ol>
+    <li>פותחים את <b>puzzle-all.3mf</b>. כל החלקים נטענים במקומם במפה.</li>
+    <li>לוחצים <b>Arrange</b>. בקנה המידה הגדול החלקים מתפזרים על כמה משטחים.</li>
+    <li>שכבה <b>0.2 מ"מ</b>, זרבובית <b>0.4</b>. בגרסת המשטח האחד עדיף זרבובית <b>0.2</b>, כי הרחובות ברוחב חצי מילימטר.</li>
+    <li><b>שני צבעים בלי AMS:</b> מוסיפים החלפת חוט בגובה <b>0.8 מ"מ</b>. הרצפה בצבע אחד והבלוקים בצבע שני, והרחובות נראים בצבע הרצפה.</li>
+    <li><b>שני צבעים עם AMS:</b> בכל חלק יש שני גופים, "רצפה" ו"רחובות", וצובעים כל אחד בנפרד.</li>
+    <li>את <b>tray.3mf</b> מדפיסים בנפרד. בקנה המידה הגדול הוא מחולק לאריחים שמודבקים זה לזה.</li>
+  </ol>
+  <h3>מידות</h3>
+  <p>עובי חלק <b>2 מ"מ</b>: רצפה <b>0.8</b> וחריטה <b>1.2</b>. שם הרובע חרוט בגב החלק, בכתב ראי, בעומק <b>0.4</b>. מרווח בין חלק למגש <b>0.2 מ"מ</b> לכל צד.</p>
+  <h3>לייזר, מדליון וגוף תאורה</h3>
+  <p>לכל רובע יש קובץ SVG במידות אמת: קו אדום לחיתוך ומילוי שחור לחריטה. גרסת המדליון מנרמלת כל רובע לעיגול של <b>80 מ"מ</b>, כך שאפשר להשוות תבניות בלי קשר לגודל.</p>
+  <h3>מה עובדה ומה הערכה</h3>
+  <p><b>עובדה:</b> הרחובות ונקודות השם של הרבעים מ-OpenStreetMap, נכון ל-30.12.2026.<br>
+  <b>הערכה:</b> גבולות הרבעים. במפה הפתוחה אין להם גבול, ולכן הם נגזרו מהתאים שיוצרים הרחובות הראשיים. ברבעים שבשולי העיר הגבול הוא מעטפת של השטח הבנוי.<br>
+  <b>לא נבדק:</b> הקבצים לא נפתחו ב-Bambu Studio ולא הודפסו. נבדק שכל גוף סגור ושהמידות נכונות.</p>
+  <p class="src">נתוני המפה: © תורמי OpenStreetMap, ברישיון ODbL.</p>
+</section>
+
+<script>
+const $=s=>document.querySelector(s);
+let D,sel=0;
+const nf=n=>n.toLocaleString('he-IL');
+function rose(r){
+  const mx=Math.max(...r)||1;let s='<circle r="56" fill="none" stroke="#e9e9e9"/>';
+  for(let i=0;i<36;i++){const v=r[i%18]/mx*54,a0=(i*10)*Math.PI/180,a1=(i*10+10)*Math.PI/180;
+    s+=`<path d="M0,0L${(v*Math.cos(a0)).toFixed(1)},${(-v*Math.sin(a0)).toFixed(1)}L${(v*Math.cos(a1)).toFixed(1)},${(-v*Math.sin(a1)).toFixed(1)}Z" fill="#111"/>`}
+  return s}
+function reading(q){
+  const d=q.dna,a=[];
+  a.push(d.entropy<0.65?'<b>רשת ישרה</b>, כמעט בשני כיוונים בלבד':d.entropy>0.85?'<b>רחובות מתפתלים</b> לכל הכיוונים':'<b>רשת מעורבת</b>, ישרה בחלקה ומתעקלת בחלקה');
+  a.push(d.dead_share>=0.27?'הרבה <b>רחובות ללא מוצא</b>, תנועה שנכנסת ונעצרת':d.dead_share<=0.12?'כמעט <b>בלי רחובות ללא מוצא</b>, תנועה שעוברת דרכו':'מעט רחובות ללא מוצא');
+  a.push(d.density>=150?'<b>רשת צפופה</b> של בלוקים קטנים':d.density<=100?'<b>רשת דלילה</b> של בלוקים גדולים':'צפיפות רחובות בינונית');
+  return a.join('. ')+'.'}
+function show(i){
+  sel=i;const q=D.quarters[i],d=q.dna;
+  document.querySelectorAll('#map .pc').forEach(g=>g.classList.toggle('sel',+g.dataset.i===i));
+  document.querySelectorAll('#strip figure').forEach((f,k)=>f.classList.toggle('sel',k===i));
+  $('#qname').textContent=q.name;
+  $('#qsub').textContent=`${nf(d.area_ha)} הקטר, ${nf(d.street_km)} ק"מ רחובות פנימיים`;
+  $('#qmedal').src=`site/svg/${q.id}-medal.svg`;$('#qmedal').alt='תבנית הרחובות של '+q.name;
+  $('#qrose').innerHTML=rose(d.rose);
+  $('#qmetrics').innerHTML=[[nf(d.density),'מטר רחוב להקטר'],[nf(d.junctions),'צמתים'],[Math.round(d.dead_share*100)+'%','ללא מוצא'],[d.entropy.toFixed(2),'פיזור כיוונים']]
+    .map(m=>`<div><b>${m[0]}</b><span>${m[1]}</span></div>`).join('');
+  $('#qread').innerHTML=reading(q);
+  $('#qdl').innerHTML=`<a class="btn main" href="models/large/${q.id}.3mf" download="${q.id}-large.3mf">חלק להדפסה, גדול</a>
+   <a class="btn" href="models/plate/${q.id}.3mf" download="${q.id}-plate.3mf">חלק להדפסה, קטן</a>
+   <a class="btn" href="site/svg/${q.id}.svg" download>לייזר SVG</a>
+   <a class="btn" href="site/svg/${q.id}-medal.svg" download>מדליון SVG</a>`;
+}
+function table(key,dir){
+  const cols=[['name','רובע'],['density','צפיפות'],['junctions','צמתים'],['dead_share','ללא מוצא'],['entropy','פיזור כיוונים'],['street_km','ק"מ רחובות']];
+  const rows=D.quarters.map((q,i)=>({i,name:q.name,...q.dna}));
+  if(key)rows.sort((a,b)=>(a[key]>b[key]?1:-1)*dir);
+  $('#tbl').innerHTML='<tr>'+cols.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join('')+'</tr>'+rows.map(r=>
+   `<tr><td><b>${r.name}</b></td><td class="n">${nf(r.density)}</td><td class="n">${r.junctions}</td><td class="n">${Math.round(r.dead_share*100)}%</td><td class="n">${r.entropy.toFixed(2)}</td><td class="n">${nf(r.street_km)}</td></tr>`).join('');
+  $('#tbl').querySelectorAll('th').forEach(th=>th.onclick=()=>table(th.dataset.k,key===th.dataset.k?-dir:-1));
+}
+async function init(){
+  D=await (await fetch('site/data.json')).json();
+  $('#map').insertAdjacentHTML('afterbegin',await (await fetch('site/city.svg')).text());
+  document.querySelectorAll('#map .pc').forEach(g=>g.onclick=()=>show(+g.dataset.i));
+  $('#strip').innerHTML=D.quarters.map(q=>`<figure><img loading="lazy" src="site/svg/${q.id}-medal.svg" alt=""><figcaption>${q.short}</figcaption></figure>`).join('');
+  document.querySelectorAll('#strip figure').forEach((f,i)=>f.onclick=()=>show(i));
+  const L=D.quarters.filter(q=>q.lettered),by=(k,s)=>[...L].sort((a,b)=>(a.dna[k]-b.dna[k])*s)[0];
+  const g=by('entropy',1),o=by('entropy',-1);
+  $('#insight').innerHTML=`<b>${g.name}</b> הוא הרשת הישרה ביותר, <b>${o.name}</b> המתפתל ביותר. ${D.quarters.length} חלקים, לפי נתוני המפה הפתוחה.`;
+  $('#presets').innerHTML=Object.entries(D.presets).map(([k,p])=>`<div class="card"><b class="big">${p.desc}</b>
+    קנה מידה <b>1:${nf(p.scale)}</b>. גודל הפאזל <b>${p.size_mm[0]} על ${p.size_mm[1]} מ"מ</b>. המגש ב-<b>${p.tiles}</b> ${p.tiles>1?'אריחים':'חלק אחד'}.<br>
+    רחוב פנימי <b>${p.wl} מ"מ</b>, רחוב מאסף <b>${p.wc} מ"מ</b>, רחוב ראשי <b>${p.gap} מ"מ</b>.<br><br>
+    <a class="btn main" href="models/ashdod-puzzle-${k}.zip" download>כל הקבצים</a>
+    <a class="btn" href="models/${k}/puzzle-all.3mf" download="puzzle-all-${k}.3mf">החלקים</a>
+    <a class="btn" href="models/${k}/tray.3mf" download="tray-${k}.3mf">המגש</a></div>`).join('');
+  table();show(0);
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.p?'p-'+b.dataset.p:'';
+    document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b))});
+}
+init();
+</script>
+</body>
+</html>
