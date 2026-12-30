@@ -106,6 +106,7 @@ body.p-print #print,body.p-compare #compare{display:block}
 <section class="page" id="print">
   <h2>מהמסך למדפסת</h2>
   <p><mark>הרחובות הראשיים הם קווי החיתוך של הפאזל.</mark> הם נשארים במגש כשלד מובלט, וכל רובע מתיישב ביניהם. הרחובות הפנימיים חרוטים בכל חלק.</p>
+  <div class="card" id="ready" style="margin-top:10px"></div>
   <div class="cards" id="presets"></div>
   <h3>הדפסה ב-Bambu Studio</h3>
   <ol>
@@ -192,6 +193,14 @@ async function init(){
     <a class="btn main" href="models/ashdod-puzzle-${k}.zip" download>כל הקבצים</a>
     <a class="btn" href="models/${k}/puzzle-all.3mf" download="puzzle-all-${k}.3mf">החלקים</a>
     <a class="btn" href="models/${k}/tray.3mf" download="tray-${k}.3mf">המגש</a></div>`).join('');
+  const R=D.ready;$('#ready').innerHTML=`<b class="big">מוכן להדפסה: 1:${nf(R.scale)}, שני משטחים</b>
+    הכול כבר ממוקם במרכז משטח של 256 מ"מ, בלי סיבוב. פותחים ומדפיסים.<br>
+    <b>משטח 1:</b> כל ${D.quarters.length} החלקים, ${R.pieces_mm[0]} על ${R.pieces_mm[1]} מ"מ. <b>משטח 2:</b> המגש, ${R.tray_mm[0]} על ${R.tray_mm[1]} מ"מ.
+    <b>ניסיון:</b> רובע ט' ופינת המגש שלו, ${R.test_mm[0]} על ${R.test_mm[1]} מ"מ.<br><br>
+    <a class="btn main" href="models/ashdod-ready-1-30000.zip" download>שלושת הקבצים</a>
+    <a class="btn" href="${R.dir}/test-rova-tet.3mf" download>ניסיון</a>
+    <a class="btn" href="${R.dir}/plate-1-pieces.3mf" download>משטח 1: חלקים</a>
+    <a class="btn" href="${R.dir}/plate-2-tray.3mf" download>משטח 2: מגש</a>`;
   table();show(0);
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.p?'p-'+b.dataset.p:'';
     document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b))});

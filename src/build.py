@@ -316,6 +316,37 @@ def build():
         write_3mf(pdir / 'tray.3mf', tiles)
         sizes[key] = [[round(p['body'].bounds[2] - p['body'].bounds[0]), round(p['body'].bounds[3] - p['body'].bounds[1])]
                       for p in g['pieces']]
+        if key == 'plate':
+            # קבצים מוכנים: הכול ממוקם במרכז משטח ההדפסה, בלי סיבוב
+            rdir = OUT / 'ready-1-30000'
+            rdir.mkdir()
+            sh = [BED / 2 - (x0 + x1) / 2, BED / 2 - (y0 + y1) / 2, 0]
+
+            def moved(objects, d):
+                return [(n, [(pn, m.copy().apply_translation(d) if m is not None else None) for pn, m in parts])
+                        for n, parts in objects]
+            write_3mf(rdir / 'plate-1-pieces.3mf', moved(objs, sh))
+            write_3mf(rdir / 'plate-2-tray.3mf', moved(tiles, sh))
+            # ניסיון: רובע אחד ופינת המגש שלו, זה לצד זה
+            ti = next(i for i, p in enumerate(g['pieces']) if p['name'] == "רובע ט'")
+            tp = g['pieces'][ti]
+            bx = box(*tp['body'].buffer(4.5).bounds)
+            tb = extrude(polys(g['tray_out'].intersection(bx)), 0, TRAY_BASE)
+            tr = extrude([q for rr in g['ridges'] for q in polys(rr.intersection(bx))], TRAY_BASE, TRAY_BASE + THICK)
+            w = bx.bounds[2] - bx.bounds[0]
+            c0 = [(bx.bounds[0] + bx.bounds[2]) / 2, (bx.bounds[1] + bx.bounds[3]) / 2]
+            left = [BED / 2 - w / 2 - 3 - c0[0], BED / 2 - c0[1], 0]
+            right = [BED / 2 + w / 2 + 3 - c0[0], BED / 2 - c0[1], 0]
+            write_3mf(rdir / 'test-rova-tet.3mf',
+                      moved([objs[ti]], left) + moved([('פינת מגש', [('בסיס', tb), ('שלד', tr)])], right))
+            pb = unary_union([p['body'] for p in g['pieces']]).bounds
+            meta['ready'] = {'scale': den, 'dir': 'models/ready-1-30000',
+                             'pieces_mm': [round(pb[2] - pb[0]), round(pb[3] - pb[1])],
+                             'tray_mm': [round(x1 - x0), round(y1 - y0)],
+                             'test_mm': [round(2 * w + 6), round(bx.bounds[3] - bx.bounds[1])]}
+            with zipfile.ZipFile(OUT / 'ashdod-ready-1-30000.zip', 'w', zipfile.ZIP_STORED) as z:
+                for f in sorted(rdir.glob('*.3mf')):
+                    z.write(f, f.name)
         meta['presets'][key] = {
             'scale': den, 'desc': desc, 'tiles': len(tiles),
             'size_mm': [round(x1 - x0), round(y1 - y0)],
