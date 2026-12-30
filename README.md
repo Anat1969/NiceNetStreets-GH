@@ -39,7 +39,7 @@
 למשל: `{"אזור 1": "תעשייה קלה"}`.
 
 ```bash
-pip install -r requirements.txt
+pip install -r src/requirements.txt
 ```
 
 ```bash
