@@ -208,6 +208,7 @@ def piece_meshes(p):
 
 def write_3mf(path, objects):
     """objects: רשימה של (שם, [(שם חלק, mesh), ...]). כל אובייקט נשמר עם חלקיו, לשני צבעים."""
+    esc = lambda s: s.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
     res = [f'<basematerials id="1000"><base name="בסיס" displaycolor="{BASE_COLOR}"/>'
            f'<base name="הבלטה" displaycolor="{TOP_COLOR}"/></basematerials>']
     build, oid = [], 1
@@ -218,12 +219,14 @@ def write_3mf(path, objects):
             if m is None:
                 continue
             v = ''.join(f'<vertex x="{x:.3f}" y="{y:.3f}" z="{z:.3f}"/>' for x, y, z in m.vertices)
-            t = ''.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
-            res.append(f'<object id="{oid}" name="{pname}" type="model" pid="1000" pindex="{mat}"><mesh><vertices>{v}</vertices>'
+            # משולש עם שני קודקודים זהים פסול בפורמט
+            t = ''.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces
+                        if a != b and b != c and a != c)
+            res.append(f'<object id="{oid}" name="{esc(pname)}" type="model" pid="1000" pindex="{mat}"><mesh><vertices>{v}</vertices>'
                        f'<triangles>{t}</triangles></mesh></object>')
             comp.append(oid)
             oid += 1
-        res.append(f'<object id="{oid}" name="{name}" type="model"><components>' +
+        res.append(f'<object id="{oid}" name="{esc(name)}" type="model"><components>' +
                    ''.join(f'<component objectid="{c}"/>' for c in comp) + '</components></object>')
         build.append(f'<item objectid="{oid}"/>')
         oid += 1
@@ -363,6 +366,7 @@ def build():
         files = []
         for k, pl in enumerate(plates):
             write_3mf(rdir / f'pieces-{k + 1}.3mf', pl)
+            trimesh.util.concatenate([m for _, parts in pl for _, m in parts if m is not None]).export(rdir / f'pieces-{k + 1}.stl')
             files.append({'f': f'pieces-{k + 1}.3mf', 'kind': 'pieces', 'n': len(pl)})
         for k, t in enumerate(tiles):
             m0 = t[1][0][1]

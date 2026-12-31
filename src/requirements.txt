@@ -3,3 +3,4 @@ numpy
 matplotlib
 trimesh
 mapbox_earcut
+lib3mf
