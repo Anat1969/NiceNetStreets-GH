@@ -330,7 +330,6 @@ def build():
                 cp = [(n, m.copy().apply_translation([-c.x, -c.y, 0]) if m is not None else None) for n, m in parts]
             write_3mf(pdir / f'{slug(i)}.3mf', [(p['short'], cp)])
             objs += one
-        write_3mf(pdir / 'puzzle-all.3mf', objs)
         # המגש, מחולק לאריחים אם הוא גדול מהמשטח
         x0, y0, x1, y1 = g['tray_out'].bounds
         nx, ny = math.ceil((x1 - x0) / (BED - 6)), math.ceil((y1 - y0) / (BED - 6))
@@ -344,7 +343,6 @@ def build():
                             TRAY_BASE, TRAY_BASE + THICK)
                 if b is not None:
                     tiles.append((f'מגש {len(tiles) + 1}', [('בסיס', b), ('שלד', r)]))  # שניהם בצבע הבסיס
-        write_3mf(pdir / 'tray.3mf', tiles)
         sizes[key] = [[round(p['body'].bounds[2] - p['body'].bounds[0]), round(p['body'].bounds[3] - p['body'].bounds[1])]
                       for p in g['pieces']]
         # קבצים מוכנים: הכול ממוקם על משטח ההדפסה, בלי סיבוב
@@ -393,14 +391,16 @@ def build():
                 plates[pi] += moved([objs[i]], d)
         files = []
         for k, pl in enumerate(plates):
-            write_3mf(rdir / f'pieces-{k + 1}.3mf', pl)
-            trimesh.util.concatenate([m for _, parts in pl for _, m in parts if m is not None]).export(rdir / f'pieces-{k + 1}.stl')
-            files.append({'f': f'pieces-{k + 1}.3mf', 'kind': 'pieces', 'n': len(pl)})
+            # שם הקובץ אומר מה בתוכו: קנה מידה, חלקים או לוח, כמה רבעים, ואיזה משטח מתוך כמה
+            fn = f'ashdod-{den}-pieces-' + (f'all-{len(pl)}' if len(plates) == 1 else f'{k + 1}of{len(plates)}-{len(pl)}q') + '.3mf'
+            write_3mf(rdir / fn, pl)
+            files.append({'f': fn, 'kind': 'pieces', 'n': len(pl), 'k': k + 1})
         for k, t in enumerate(tiles):
             m0 = t[1][0][1]
             c = (m0.bounds[0] + m0.bounds[1]) / 2
-            write_3mf(rdir / f'tray-{k + 1}.3mf', moved([t], [BED / 2 - c[0], BED / 2 - c[1], 0]))
-            files.append({'f': f'tray-{k + 1}.3mf', 'kind': 'tray', 'n': 1})
+            fn = f'ashdod-{den}-board' + ('' if len(tiles) == 1 else f'-{k + 1}of{len(tiles)}') + '.3mf'
+            write_3mf(rdir / fn, moved([t], [BED / 2 - c[0], BED / 2 - c[1], 0]))
+            files.append({'f': fn, 'kind': 'tray', 'n': 1, 'k': k + 1})
         # ניסיון: רובע אחד ופינת המגש שלו, זה לצד זה
         ti = next(i for i, p in enumerate(g['pieces']) if p['name'] == "רובע ט'")
         bx = box(*g['pieces'][ti]['body'].buffer(4.5).bounds)
@@ -408,16 +408,20 @@ def build():
         tr = extrude([q for rr in g['ridges'] for q in polys(rr.intersection(bx))], TRAY_BASE, TRAY_BASE + THICK)
         w = bx.bounds[2] - bx.bounds[0]
         c0 = [(bx.bounds[0] + bx.bounds[2]) / 2, (bx.bounds[1] + bx.bounds[3]) / 2]
-        write_3mf(rdir / 'test.3mf',
+        tname = f'test-one-quarter-{den}.3mf'
+        write_3mf(OUT / tname,
                   moved([objs[ti]], [BED / 2 - w / 2 - 3 - c0[0], BED / 2 - c0[1], 0]) +
                   moved([('פינת מגש', [('בסיס', tb), ('שלד', tr)])], [BED / 2 + w / 2 + 3 - c0[0], BED / 2 - c0[1], 0]))
         zname = f'ashdod-ready-1-{den}.zip'
         with zipfile.ZipFile(OUT / zname, 'w', zipfile.ZIP_STORED) as z:
             for f in sorted(rdir.glob('*.3mf')):
                 zadd(z, f.name, f.read_bytes(), store=True)
+            zadd(z, 'README.txt', ('Ashdod street puzzle, scale 1:%d\n\n' % den) + ''.join(
+                '%s  -  %s\n' % (x['f'], ('%d quarter pieces, one plate' % x['n']) if x['kind'] == 'pieces' else 'the board')
+                for x in files) + '\nPrint every file once. Base filament first, white from 0.8 mm.\n')
         meta.setdefault('ready', []).append({
             'scale': den, 'dir': f'models/ready-1-{den}', 'zip': f'models/{zname}',
-            'zip_mb': round((OUT / zname).stat().st_size / 1e6, 1), 'files': files,
+            'zip_mb': round((OUT / zname).stat().st_size / 1e6, 1), 'files': files, 'test': f'models/{tname}',
             'piece_plates': len(plates), 'tray_plates': len(tiles),
             'size_mm': [round(x1 - x0), round(y1 - y0)],
             'test_mm': [round(2 * w + 6), round(bx.bounds[3] - bx.bounds[1])]})
@@ -454,10 +458,6 @@ def build():
                                                           for x, y in q['poly'].exterior.coords]]}}
         for q in qs]}
     (ROOT / 'data/quarters.geojson').write_text(json.dumps(gj, ensure_ascii=False), encoding='utf-8')
-    for key in presets:
-        with zipfile.ZipFile(OUT / f'ashdod-puzzle-{key}.zip', 'w', zipfile.ZIP_STORED) as z:
-            for f in sorted((OUT / key).glob('*.3mf')):
-                zadd(z, f.name, f.read_bytes(), store=True)
     meta['release'] = release()
     (SITE / 'data.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
     return meta

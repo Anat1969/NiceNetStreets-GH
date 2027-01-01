@@ -1,32 +1,17 @@
 {
- "version": "3473cfa3",
+ "version": "46236edf",
  "built": "2027-01-01",
- "count": 73,
+ "count": 62,
  "files": [
   {
-   "path": "models/ashdod-puzzle-large.zip",
-   "bytes": 1632356,
-   "sha256": "84e432d371f876c239266829409b9abc1f87fc265b9e84ab7922d123a3e7cd54"
-  },
-  {
-   "path": "models/ashdod-puzzle-plate.zip",
-   "bytes": 1236861,
-   "sha256": "8a703f5015244873936972b316738e95583e80a8731e8b1eccd32d05be6dcd6c"
-  },
-  {
    "path": "models/ashdod-ready-1-15000.zip",
-   "bytes": 914503,
-   "sha256": "1f8b7f6bcfd026e49e2c3c2f769b7fd064be5d29c544e72075a0a78162c85c9b"
+   "bytes": 867978,
+   "sha256": "12ce3b86d54799908d358f00719c34b505db0252d4a9f1269d558eec46e4d471"
   },
   {
    "path": "models/ashdod-ready-1-30000.zip",
-   "bytes": 688315,
-   "sha256": "795cd638112f7e9eeeff7c6c6564a5bd7dd18ff9b72fa2edfb567920e25f73df"
-  },
-  {
-   "path": "models/large/puzzle-all.3mf",
-   "bytes": 749308,
-   "sha256": "71bc226676498fc8292b8c4b30760dc71246030575a362cea72c75c06f95f57c"
+   "bytes": 651665,
+   "sha256": "189d71fa0a3391911ccccdd6a26299f12e507612909531b2ad548f432817e800"
   },
   {
    "path": "models/large/q01.3mf",
@@ -149,16 +134,6 @@
    "sha256": "cd17d342de1cbff1900485168493aec6f654ebe068e6c4b76898e26042e97836"
   },
   {
-   "path": "models/large/tray.3mf",
-   "bytes": 112625,
-   "sha256": "19ccdaeec50013b4a27ef648d27acc5bca1e3248c29c48899f7c62b2fa80cc8c"
-  },
-  {
-   "path": "models/plate/puzzle-all.3mf",
-   "bytes": 563413,
-   "sha256": "ca096fc0542854bb356cc398b5ceee92adbcb212c20ecf6033e4c5187bde1ef4"
-  },
-  {
    "path": "models/plate/q01.3mf",
    "bytes": 35510,
    "sha256": "4d025afff7612eeddbb3fa3a687fbb67f3de3a135218146138afa7a12fe28ca8"
@@ -279,94 +254,64 @@
    "sha256": "a7e72ffcd98af8f1be2fa2f5f0de7fb0d8d57fc3ae4337df8ff7ba3aeca9d363"
   },
   {
-   "path": "models/plate/tray.3mf",
-   "bytes": 86169,
-   "sha256": "b76fabbf748dc7307f6ea07248c6bc4a8b8599c37ed8ee0243f94ec3ce6cac77"
-  },
-  {
-   "path": "models/ready-1-15000/pieces-1.3mf",
-   "bytes": 208410,
-   "sha256": "82cdaf56627ff9fdd7023249b364fc60fdad76b06d3cc7d3d7c523df8794e31f"
-  },
-  {
-   "path": "models/ready-1-15000/pieces-1.stl",
-   "bytes": 1170084,
-   "sha256": "bd6f253ac9fb36e46e4e9f3c178903311ee2b79441189858cfd20f90b5bdd914"
-  },
-  {
-   "path": "models/ready-1-15000/pieces-2.3mf",
-   "bytes": 208558,
-   "sha256": "b53488b1ec3ca1ba725ba1ca42c803fff7fc4b8ed0702c98fbc9b4c260aaa340"
-  },
-  {
-   "path": "models/ready-1-15000/pieces-2.stl",
-   "bytes": 1165684,
-   "sha256": "2735a6e84f1bfb424a600b9c3dc058f40cfb5dc2e8db454a9542af6c6aa4e8be"
-  },
-  {
-   "path": "models/ready-1-15000/pieces-3.3mf",
-   "bytes": 299757,
-   "sha256": "79c7fbc13591ee5bd2d2df3973bfc1606c06a2cbcef7fd06a79d6da97fd12c53"
-  },
-  {
-   "path": "models/ready-1-15000/pieces-3.stl",
-   "bytes": 1679884,
-   "sha256": "b078fbe3e43d7651da45d1519d3cc3dfd6ec7dcb5533c2061f4be7d16f9c34e9"
-  },
-  {
-   "path": "models/ready-1-15000/pieces-4.3mf",
-   "bytes": 34215,
-   "sha256": "b3359f060cf362329eabe0063d62a1ed8d067aabceec428e4b6b71e940aee288"
-  },
-  {
-   "path": "models/ready-1-15000/pieces-4.stl",
-   "bytes": 189684,
-   "sha256": "92f6e51dc64fc437a9b94b8f7a606af80d873173c53bd7333cb4177511be58f3"
-  },
-  {
-   "path": "models/ready-1-15000/test.3mf",
-   "bytes": 47001,
-   "sha256": "ce65e76b7a48dccb035f8ca91792b0f6d85cdf9d67da9b099a0da3ee7f6f6333"
-  },
-  {
-   "path": "models/ready-1-15000/tray-1.3mf",
+   "path": "models/ready-1-15000/ashdod-15000-board-1of4.3mf",
    "bytes": 44618,
    "sha256": "a1230c3e5c992a8163616958336749236e9302a9a43ba88300c36a2c8e063774"
   },
   {
-   "path": "models/ready-1-15000/tray-2.3mf",
+   "path": "models/ready-1-15000/ashdod-15000-board-2of4.3mf",
    "bytes": 10414,
    "sha256": "ef01c8129b8ebe7df755201be107a8b1e3671070e744abe28c52f30b0f6aefe6"
   },
   {
-   "path": "models/ready-1-15000/tray-3.3mf",
+   "path": "models/ready-1-15000/ashdod-15000-board-3of4.3mf",
    "bytes": 31951,
    "sha256": "e81cd28f579bb984c598efa7d6bdf895a506e659a3398bef6ac114ae2ae112d4"
   },
   {
-   "path": "models/ready-1-15000/tray-4.3mf",
+   "path": "models/ready-1-15000/ashdod-15000-board-4of4.3mf",
    "bytes": 28681,
    "sha256": "6c1983c02a82c765d1a0afb499a5009522b8f8c6d6ac9f5c5a361d7dfd233d19"
   },
   {
-   "path": "models/ready-1-30000/pieces-1.3mf",
+   "path": "models/ready-1-15000/ashdod-15000-pieces-1of4-6q.3mf",
+   "bytes": 208410,
+   "sha256": "82cdaf56627ff9fdd7023249b364fc60fdad76b06d3cc7d3d7c523df8794e31f"
+  },
+  {
+   "path": "models/ready-1-15000/ashdod-15000-pieces-2of4-6q.3mf",
+   "bytes": 208558,
+   "sha256": "b53488b1ec3ca1ba725ba1ca42c803fff7fc4b8ed0702c98fbc9b4c260aaa340"
+  },
+  {
+   "path": "models/ready-1-15000/ashdod-15000-pieces-3of4-10q.3mf",
+   "bytes": 299757,
+   "sha256": "79c7fbc13591ee5bd2d2df3973bfc1606c06a2cbcef7fd06a79d6da97fd12c53"
+  },
+  {
+   "path": "models/ready-1-15000/ashdod-15000-pieces-4of4-2q.3mf",
+   "bytes": 34215,
+   "sha256": "b3359f060cf362329eabe0063d62a1ed8d067aabceec428e4b6b71e940aee288"
+  },
+  {
+   "path": "models/ready-1-30000/ashdod-30000-board.3mf",
+   "bytes": 86369,
+   "sha256": "93765be757b1bcacd04db0e270a3af482459a1c24f1e51f2a780e2835e6e1698"
+  },
+  {
+   "path": "models/ready-1-30000/ashdod-30000-pieces-all-24.3mf",
    "bytes": 564778,
    "sha256": "b34d95204e5e00a5de64043a1e11d7387cbfe09bc514ad700674e37602cbee2d"
   },
   {
-   "path": "models/ready-1-30000/pieces-1.stl",
-   "bytes": 3183684,
-   "sha256": "33b475a26ff373aed6d9cec82cd4722073fce11e65567adaf133cefb75adc7ab"
+   "path": "models/test-one-quarter-15000.3mf",
+   "bytes": 47001,
+   "sha256": "ce65e76b7a48dccb035f8ca91792b0f6d85cdf9d67da9b099a0da3ee7f6f6333"
   },
   {
-   "path": "models/ready-1-30000/test.3mf",
+   "path": "models/test-one-quarter-30000.3mf",
    "bytes": 36858,
    "sha256": "55916c73ac04cc28a473c82c7003df6533ed6ffb69c3250ddb2f97a20612b930"
-  },
-  {
-   "path": "models/ready-1-30000/tray-1.3mf",
-   "bytes": 86369,
-   "sha256": "93765be757b1bcacd04db0e270a3af482459a1c24f1e51f2a780e2835e6e1698"
   }
  ]
 }

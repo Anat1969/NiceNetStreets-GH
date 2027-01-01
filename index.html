@@ -62,6 +62,7 @@ aside .sub{color:var(--mute);font-size:14px}
 #strip svg{width:80px;height:80px}
 #strip figcaption{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 section.page{display:none;padding:24px;max-width:980px;margin:0 auto;line-height:1.65;font-size:16px}
+.try{margin-top:12px;font-size:13px;color:var(--mute)}
 .ver{background:var(--soft);padding:10px 14px;margin:8px 0}
 .ok{color:#166e4a}.bad{color:#a6362c}
 #foot{position:fixed;bottom:2px;left:6px;font-size:10px;color:#aaa;pointer-events:none}
@@ -126,7 +127,7 @@ body.p-print #print,body.p-compare #compare{display:block}
   <p>הכול כבר ממוקם על משטח של 256 מ"מ, בלי סיבוב. <b>החלקים ארוזים יחד למינימום משטחים.</b> הלוח מודפס בנפרד, כי הוא בצבע אחד והחלקים מחליפים צבע בגובה 0.8 מ"מ.</p>
   <p id="ver" class="ver"></p>
   <div class="cards" id="ready"></div>
-  <h3>קבצים גולמיים, לסידור עצמי</h3>
+  <h3>מידות לפי קנה מידה</h3>
   <div class="cards" id="presets"></div>
   <h3>הדפסה ב-Bambu Studio</h3>
   <ol>
@@ -210,10 +211,7 @@ async function init(){
   for(const k in D.presets){const a=D.quarters.map(q=>q.sizes[k]),md=j=>a.map(s=>s[j]).sort((x,y)=>x-y)[a.length>>1];D.presets[k].typ=[md(0),md(1)]}
   $('#presets').innerHTML=Object.entries(D.presets).map(([k,p])=>`<div class="card"><b class="big">קנה מידה 1:${nf(p.scale)}</b>
     ${p.desc}. <b>1 מ"מ בפאזל הוא ${p.scale/1000} מטר בעיר.</b><br>גודל הפאזל <b>${p.size_mm[0]} על ${p.size_mm[1]} מ"מ</b>. המגש ב-<b>${p.tiles}</b> ${p.tiles>1?'אריחים':'חלק אחד'}. רובע טיפוסי <b>${p.typ[0]} על ${p.typ[1]} מ"מ</b>.<br>
-    רחוב פנימי <b>${p.wl} מ"מ</b>, רחוב מאסף <b>${p.wc} מ"מ</b>, רחוב ראשי <b>${p.gap} מ"מ</b>.<br><br>
-    <a class="btn main" href="models/ashdod-puzzle-${k}.zip" download>כל הקבצים</a>
-    <a class="btn" href="models/${k}/puzzle-all.3mf" download="puzzle-all-${k}.3mf">החלקים</a>
-    <a class="btn" href="models/${k}/tray.3mf" download="tray-${k}.3mf">המגש</a></div>`).join('');
+    רחוב פנימי <b>${p.wl} מ"מ</b>, רחוב מאסף <b>${p.wc} מ"מ</b>, רחוב ראשי <b>${p.gap} מ"מ</b>.</div>`).join('');
   const V=D.release.version,bd=D.release.built.split('-').reverse().join('.');
   $('#ver').innerHTML=`<b>גרסה ${V}</b> מ-${bd}. ${D.release.count} קבצים, כל אחד עם חתימה. <span id="live">בודק מול השרת...</span>`;
   $('#foot').textContent=`גרסת קבצים ${V} · ${bd}`;
@@ -221,10 +219,10 @@ async function init(){
   const rd=R=>`<b class="big">1:${nf(R.scale)}: ${R.piece_plates+R.tray_plates} משטחים</b>
     גודל הפאזל <b>${R.size_mm[0]} על ${R.size_mm[1]} מ"מ</b>.
     <b>${R.piece_plates}</b> ${R.piece_plates>1?'משטחי חלקים':'משטח חלקים'} ו-<b>${R.tray_plates}</b> ${R.tray_plates>1?'משטחי לוח':'משטח לוח'}.
-    ניסיון: ${R.test_mm[0]} על ${R.test_mm[1]} מ"מ.<br><br>
+<br><br>
     <a class="btn main" href="${R.zip}?v=${V}" download="ashdod-puzzle-1-${R.scale}-${V}.zip">כל הפאזל · ${R.zip_mb} MB</a>
-    <a class="btn" href="${R.dir}/test.3mf?v=${V}" download="test-1-${R.scale}-${V}.3mf">ניסיון</a>
-    ${R.files.map((f,i)=>`<a class="btn" href="${R.dir}/${f.f}?v=${V}" download="${f.f.replace('.3mf','')}-1-${R.scale}-${V}.3mf">${f.kind==='tray'?'לוח':'חלקים'} ${f.f.match(/\d+/)[0]}${f.kind==='pieces'?' ('+f.n+')':''}</a>`).join(' ')}`;
+    ${R.files.map(f=>`<a class="btn" href="${R.dir}/${f.f}?v=${V}" download="${f.f.replace('.3mf','')}-${V}.3mf">${f.kind==='tray'?'הלוח':'החלקים'}${(f.kind==='tray'?R.tray_plates:R.piece_plates)>1?' '+f.k+' מתוך '+(f.kind==='tray'?R.tray_plates:R.piece_plates):''}${f.kind==='pieces'?' · '+f.n+' רבעים':''}</a>`).join(' ')}
+    <div class="try">לא חלק מהפאזל: <a href="${R.test}?v=${V}" download="test-one-quarter-${R.scale}-${V}.3mf">קובץ ניסיון של רובע אחד</a>, ${R.test_mm[0]} על ${R.test_mm[1]} מ"מ, לבדיקת הגימור לפני הדפסה מלאה.</div>`;
   $('#ready').innerHTML=D.ready.map(R=>`<div class="card">${rd(R)}</div>`).join('');
   $('#dlmenu').innerHTML=D.ready.map(R=>`<a href="${R.zip}?v=${V}" download="ashdod-puzzle-1-${R.scale}-${V}.zip"><b>1:${nf(R.scale)}</b> · ${R.size_mm[0]} על ${R.size_mm[1]} מ"מ<br><span>לוח וחלקים, ${R.piece_plates+R.tray_plates} משטחים · ${R.zip_mb} MB</span></a>`).join('');
   table();show(0);
