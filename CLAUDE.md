@@ -22,3 +22,9 @@
 - אחרי כל בנייה מריצים `python3 src/check_3mf.py`. קובץ שנכשל שם לא נמסר.
 - הסיבה: גרשיים בשם רובע (י"א) שברו את ה-XML, ו-Bambu Studio דחה את הקובץ ("does not contain any geometry data"). בדיקת "גוף סגור" לא תופסת את זה.
 - המדפסת של ענת בעלת שתי זרבוביות (ברצועה השמאלית של המשטח מדפיסה רק הזרבובית השמאלית).
+
+## גרסת הקבצים להורדה (01.01.2027)
+- כל בנייה כותבת `site/manifest.json`: חתימה לכל קובץ ב-`models/` ומזהה גרסה אחד. הדף מציג אותו ובודק מול השרת שאלה הקבצים האחרונים.
+- אחרי בנייה: `python3 src/verify_latest.py` ו-`python3 src/check_3mf.py`. שתיהן רצות גם ב-GitHub בכל דחיפה (`.github/workflows/verify.yml`), יחד עם בנייה מחדש שחייבת לתת אותה גרסה.
+- הגרסאות ב-`src/requirements.txt` נעולות, כי גרסה אחרת של ספרייה משנה את החתימות.
+- קישור ישיר לקבצים: `https://nicenetstreets-gh.vercel.app/#print`. רשום ב-`aoa_apps` כ-`app-nicenet-streets`.

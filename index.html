@@ -57,6 +57,9 @@ aside .sub{color:var(--mute);font-size:14px}
 #strip svg{width:80px;height:80px}
 #strip figcaption{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 section.page{display:none;padding:24px;max-width:980px;margin:0 auto;line-height:1.65;font-size:16px}
+.ver{background:var(--soft);padding:10px 14px;margin:8px 0}
+.ok{color:#166e4a}.bad{color:#a6362c}
+#foot{position:fixed;bottom:2px;left:6px;font-size:10px;color:#aaa;pointer-events:none}
 section.page h2{font-size:30px;margin:0 0 8px}
 section.page h3{font-size:19px;margin:22px 0 4px}
 section.page ol{padding-inline-start:22px;margin:6px 0}
@@ -116,6 +119,7 @@ body.p-print #print,body.p-compare #compare{display:block}
   <p><mark>הרחובות הראשיים הם קווי החיתוך של הפאזל.</mark> הם נשארים במגש כשלד מובלט, וכל רובע מתיישב ביניהם. הרחובות הפנימיים חרוטים בכל חלק.</p>
   <h3>מוכן להדפסה: לוח וחלקים</h3>
   <p>הכול כבר ממוקם על משטח של 256 מ"מ, בלי סיבוב. <b>החלקים ארוזים יחד למינימום משטחים.</b> הלוח מודפס בנפרד, כי הוא בצבע אחד והחלקים מחליפים צבע בגובה 0.8 מ"מ.</p>
+  <p id="ver" class="ver"></p>
   <div class="cards" id="ready"></div>
   <h3>קבצים גולמיים, לסידור עצמי</h3>
   <div class="cards" id="presets"></div>
@@ -141,6 +145,7 @@ body.p-print #print,body.p-compare #compare{display:block}
   <p class="src">נתוני המפה: © תורמי OpenStreetMap, ברישיון ODbL.</p>
 </section>
 
+<div id="foot"></div>
 <script>
 const $=s=>document.querySelector(s);
 let D,sel=0;
@@ -204,18 +209,23 @@ async function init(){
     <a class="btn main" href="models/ashdod-puzzle-${k}.zip" download>כל הקבצים</a>
     <a class="btn" href="models/${k}/puzzle-all.3mf" download="puzzle-all-${k}.3mf">החלקים</a>
     <a class="btn" href="models/${k}/tray.3mf" download="tray-${k}.3mf">המגש</a></div>`).join('');
+  const V=D.release.version,bd=D.release.built.split('-').reverse().join('.');
+  $('#ver').innerHTML=`<b>גרסה ${V}</b> מ-${bd}. ${D.release.count} קבצים, כל אחד עם חתימה. <span id="live">בודק מול השרת...</span>`;
+  $('#foot').textContent=`גרסת קבצים ${V} · ${bd}`;
+  fetch('site/manifest.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(m=>{$('#live').innerHTML=m.version===V?'<b class="ok">אלה הקבצים האחרונים.</b>':'<b class="bad">יש גרסה חדשה יותר. רענני את הדף.</b>'}).catch(()=>{$('#live').textContent='לא הצלחתי לבדוק מול השרת.'});
   const rd=R=>`<b class="big">1:${nf(R.scale)}: ${R.piece_plates+R.tray_plates} משטחים</b>
     גודל הפאזל <b>${R.size_mm[0]} על ${R.size_mm[1]} מ"מ</b>.
     <b>${R.piece_plates}</b> ${R.piece_plates>1?'משטחי חלקים':'משטח חלקים'} ו-<b>${R.tray_plates}</b> ${R.tray_plates>1?'משטחי לוח':'משטח לוח'}.
     ניסיון: ${R.test_mm[0]} על ${R.test_mm[1]} מ"מ.<br><br>
-    <a class="btn main" href="${R.zip}" download>כל הפאזל · ${R.zip_mb} MB</a>
-    <a class="btn" href="${R.dir}/test.3mf" download="test-1-${R.scale}.3mf">ניסיון</a>
-    ${R.files.map((f,i)=>`<a class="btn" href="${R.dir}/${f.f}" download="${f.f.replace('.3mf','')}-1-${R.scale}.3mf">${f.kind==='tray'?'לוח':'חלקים'} ${f.f.match(/\d+/)[0]}${f.kind==='pieces'?' ('+f.n+')':''}</a>`).join(' ')}`;
+    <a class="btn main" href="${R.zip}?v=${V}" download="ashdod-puzzle-1-${R.scale}-${V}.zip">כל הפאזל · ${R.zip_mb} MB</a>
+    <a class="btn" href="${R.dir}/test.3mf?v=${V}" download="test-1-${R.scale}-${V}.3mf">ניסיון</a>
+    ${R.files.map((f,i)=>`<a class="btn" href="${R.dir}/${f.f}?v=${V}" download="${f.f.replace('.3mf','')}-1-${R.scale}-${V}.3mf">${f.kind==='tray'?'לוח':'חלקים'} ${f.f.match(/\d+/)[0]}${f.kind==='pieces'?' ('+f.n+')':''}</a>`).join(' ')}`;
   $('#ready').innerHTML=D.ready.map(R=>`<div class="card">${rd(R)}</div>`).join('');
-  $('#dlmenu').innerHTML=D.ready.map(R=>`<a href="${R.zip}" download><b>1:${nf(R.scale)}</b> · ${R.size_mm[0]} על ${R.size_mm[1]} מ"מ<br><span>לוח וחלקים, ${R.piece_plates+R.tray_plates} משטחים · ${R.zip_mb} MB</span></a>`).join('');
+  $('#dlmenu').innerHTML=D.ready.map(R=>`<a href="${R.zip}?v=${V}" download="ashdod-puzzle-1-${R.scale}-${V}.zip"><b>1:${nf(R.scale)}</b> · ${R.size_mm[0]} על ${R.size_mm[1]} מ"מ<br><span>לוח וחלקים, ${R.piece_plates+R.tray_plates} משטחים · ${R.zip_mb} MB</span></a>`).join('');
   table();show(0);
-  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.p?'p-'+b.dataset.p:'';
-    document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b))});
+  const go=p=>{document.body.className=p?'p-'+p:'';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.p===p))};
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{go(b.dataset.p);history.replaceState(null,'',b.dataset.p?'#'+b.dataset.p:'./')});
+  const h0=location.hash.slice(1);if(h0==='print'||h0==='compare')go(h0);
 }
 init();
 </script>

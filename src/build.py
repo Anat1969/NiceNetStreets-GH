@@ -4,6 +4,7 @@
 הרחובות הפנימיים חרוטים בכל חלק כתבנית נגטיבית.
 הרצה: python3 src/build.py
 """
+import hashlib
 import json
 import math
 import shutil
@@ -206,6 +207,16 @@ def piece_meshes(p):
     return base, top
 
 
+ZDATE = (2026, 1, 1, 0, 0, 0)   # תאריך קבוע בתוך הקבצים, כדי שאותו תוכן ייתן אותה חתימה
+
+
+def zadd(z, name, data, store=False):
+    zi = zipfile.ZipInfo(name, date_time=ZDATE)
+    zi.compress_type = zipfile.ZIP_STORED if store else zipfile.ZIP_DEFLATED
+    zi.external_attr = 0o644 << 16
+    z.writestr(zi, data)
+
+
 def write_3mf(path, objects):
     """objects: רשימה של (שם, [(שם חלק, mesh), ...]). כל אובייקט נשמר עם חלקיו, לשני צבעים."""
     esc = lambda s: s.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
@@ -235,14 +246,14 @@ def write_3mf(path, objects):
              'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
              '<resources>' + ''.join(res) + '</resources><build>' + ''.join(build) + '</build></model>')
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
-        z.writestr('[Content_Types].xml',
+        zadd(z, '[Content_Types].xml',
                    '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
                    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
                    '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
-        z.writestr('_rels/.rels',
+        zadd(z, '_rels/.rels',
                    '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
                    '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
-        z.writestr('3D/3dmodel.model', model)
+        zadd(z, '3D/3dmodel.model', model)
 
 
 def path_d(g, flip=True):
@@ -276,6 +287,23 @@ def svg_piece(p, medallion=False):
 
 def slug(i):
     return f'q{i + 1:02d}'
+
+
+def release():
+    """חתימה לכל קובץ להורדה, ומזהה גרסה אחד לכולם. נכתב ל-site/manifest.json."""
+    files = []
+    for f in sorted(OUT.rglob('*')):
+        if f.is_file():
+            files.append({'path': 'models/' + f.relative_to(OUT).as_posix(), 'bytes': f.stat().st_size,
+                          'sha256': hashlib.sha256(f.read_bytes()).hexdigest()})
+    version = hashlib.sha256(''.join(x['sha256'] for x in files).encode()).hexdigest()[:8]
+    mf = SITE / 'manifest.json'
+    old = json.loads(mf.read_text(encoding='utf-8')) if mf.exists() else {}
+    # התאריך מתחלף רק כשהתוכן מתחלף
+    built = old.get('built') if old.get('version') == version else __import__('datetime').date.today().isoformat()
+    rel = {'version': version, 'built': built, 'count': len(files)}
+    mf.write_text(json.dumps({**rel, 'files': files}, ensure_ascii=False, indent=1), encoding='utf-8')
+    return rel
 
 
 def build():
@@ -386,7 +414,7 @@ def build():
         zname = f'ashdod-ready-1-{den}.zip'
         with zipfile.ZipFile(OUT / zname, 'w', zipfile.ZIP_STORED) as z:
             for f in sorted(rdir.glob('*.3mf')):
-                z.write(f, f.name)
+                zadd(z, f.name, f.read_bytes(), store=True)
         meta.setdefault('ready', []).append({
             'scale': den, 'dir': f'models/ready-1-{den}', 'zip': f'models/{zname}',
             'zip_mb': round((OUT / zname).stat().st_size / 1e6, 1), 'files': files,
@@ -420,7 +448,6 @@ def build():
                     'dna': dna(ways, q['poly'])})
     for i, q in enumerate(meta['quarters']):
         q['sizes'] = {k: v[i] for k, v in sizes.items()}
-    (SITE / 'data.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
     gj = {'type': 'FeatureCollection', 'features': [
         {'type': 'Feature', 'properties': {'name': q['name']},
          'geometry': {'type': 'Polygon', 'coordinates': [[list(map(lambda v: round(v, 6), Q.to_lonlat(x, y)))
@@ -430,7 +457,9 @@ def build():
     for key in presets:
         with zipfile.ZipFile(OUT / f'ashdod-puzzle-{key}.zip', 'w', zipfile.ZIP_STORED) as z:
             for f in sorted((OUT / key).glob('*.3mf')):
-                z.write(f, f.name)
+                zadd(z, f.name, f.read_bytes(), store=True)
+    meta['release'] = release()
+    (SITE / 'data.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
     return meta
 
 

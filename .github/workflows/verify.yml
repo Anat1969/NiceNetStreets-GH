@@ -1,0 +1,25 @@
+name: בדיקת קובצי ההדפסה
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r src/requirements.txt
+      - name: הקבצים שבריפו תואמים לחתימות
+        run: python3 src/verify_latest.py
+      - name: כל קובץ 3MF נקרא בספריית הייחוס
+        run: python3 src/check_3mf.py
+      - name: בנייה מחדש נותנת את אותה גרסה
+        run: |
+          before=$(python3 -c "import json;print(json.load(open('site/manifest.json'))['version'])")
+          python3 src/build.py > /dev/null
+          after=$(python3 -c "import json;print(json.load(open('site/manifest.json'))['version'])")
+          echo "בריפו: $before, בנייה מחדש: $after"
+          test "$before" = "$after"
