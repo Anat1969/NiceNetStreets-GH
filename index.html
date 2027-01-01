@@ -3,13 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:image" content="https://nicenetstreets-gh.vercel.app/icon-512.png">
 <title>טביעת רחוב: פאזל הרבעים של אשדוד</title>
 <style>
 :root{--base:#14213d;--top:#fff;--ink:#111;--mute:#6b6b6b;--line:#e9e9e9;--acc:#c2410c;--bg:#fff;--soft:#f5f4f1}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Heebo","Assistant","Segoe UI",Arial,sans-serif}
 header{height:56px;display:flex;align-items:center;gap:20px;padding:0 24px;position:sticky;top:0;background:#fff;z-index:5;box-shadow:0 1px 0 var(--line)}
-header a.home{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+header a.home img{border-radius:7px;flex:none}
+header a.home{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
 header .insight{font-size:15px;color:var(--mute);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .insight b{color:var(--ink);background:#fff3a3;padding:0 4px}
 nav{display:flex;gap:6px}
@@ -84,7 +89,7 @@ body.p-print #print,body.p-compare #compare{display:block}
 </head>
 <body>
 <header>
-  <a class="home" href="./">טביעת רחוב</a>
+  <a class="home" href="./"><img src="icon.svg" alt="" width="32" height="32">טביעת רחוב</a>
   <div class="insight" id="insight"></div>
   <nav>
     <button data-p="" class="on">הפאזל</button>

@@ -28,3 +28,6 @@
 - אחרי בנייה: `python3 src/verify_latest.py` ו-`python3 src/check_3mf.py`. שתיהן רצות גם ב-GitHub בכל דחיפה (`.github/workflows/verify.yml`), יחד עם בנייה מחדש שחייבת לתת אותה גרסה.
 - הגרסאות ב-`src/requirements.txt` נעולות, כי גרסה אחרת של ספרייה משנה את החתימות.
 - קישור ישיר לקבצים: `https://nicenetstreets-gh.vercel.app/#print`. רשום ב-`aoa_apps` כ-`app-nicenet-streets`.
+
+## אייקון (01.01.2027)
+- `icon.svg` נוצר על ידי `python3 src/icon.py` מרובע ח' האמיתי. קובצי ה-PNG (32, 180, 512) מצולמים ממנו. מחובר ב-`<head>`, בכותרת הדף, וב-`aoa_apps` כ-`logoImage`.
