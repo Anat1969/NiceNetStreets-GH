@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://nicenetstreets-gh.vercel.app/icon-512.png">
 <title>טביעת רחוב: פאזל הרבעים של אשדוד</title>
 <style>
-:root{--base:#14213d;--top:#fff;--ink:#111;--mute:#6b6b6b;--line:#e9e9e9;--acc:#c2410c;--bg:#fff;--soft:#f5f4f1}
+:root{--base:#14213d;--top:#fff;--ink:#111;--mute:#6b6b6b;--line:#e9e9e9;--acc:#7a1f2b;--now:#33332f;--bg:#fff;--soft:#f5f4f1}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Heebo","Assistant","Segoe UI",Arial,sans-serif}
 header{height:56px;display:flex;align-items:center;gap:20px;padding:0 24px;position:sticky;top:0;background:#fff;z-index:5;box-shadow:0 1px 0 var(--line)}
@@ -27,9 +27,13 @@ details.dl summary::-webkit-details-marker{display:none}
 #dlmenu span{font-size:12px;color:var(--mute)}
 .pick{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
 .pick input{width:34px;height:34px;border:0;padding:0;background:none;cursor:pointer}
-button,a.btn{font:inherit;font-size:14px;font-weight:600;border:0;background:var(--soft);color:var(--ink);padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 1px 2px rgba(0,0,0,.12);transition:transform .12s,box-shadow .12s,background .12s}
-button:hover,a.btn:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.16)}
-button.on{background:var(--ink);color:#fff}
+button,a.btn{font:inherit;font-size:14px;font-weight:600;border:0;background:var(--soft);color:var(--ink);padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 1px 2px rgba(0,0,0,.12);transition:box-shadow .12s,background .12s}
+button:hover,a.btn:hover{box-shadow:0 3px 8px rgba(0,0,0,.18)}
+button:active,a.btn:active{box-shadow:inset 0 1px 3px rgba(0,0,0,.22)}
+nav button{display:inline-flex;align-items:center;gap:6px}
+nav button svg{width:16px;height:16px;flex:none;pointer-events:none}
+a.btn.main:hover,details.dl summary:hover{background:#651823}
+button.on{background:var(--now);color:#fff}
 a.btn.main{background:var(--acc);color:#fff}
 main{display:grid;grid-template-columns:1.618fr 1fr;gap:28px;padding:18px 24px;height:calc(100vh - 56px - 132px);min-height:420px}
 #map{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
@@ -93,9 +97,9 @@ body.p-print #print,body.p-compare #compare{display:block}
   <a class="home" href="./"><img src="icon.svg" alt="" width="32" height="32">טביעת רחוב</a>
   <div class="insight" id="insight"></div>
   <nav>
-    <button data-p="" class="on">הפאזל</button>
-    <button data-p="compare">השוואה</button>
-    <button data-p="print">הדפסה</button>
+    <button data-p="" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h5a2 2 0 1 1 4 0h7v5a2 2 0 1 0 0 4v3H4v-4a2 2 0 1 0 0-4z"/></svg>הפאזל</button>
+    <button data-p="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>השוואה</button>
+    <button data-p="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z"/></svg>הדפסה</button>
   </nav>
   <details class="dl"><summary>הורדת הפאזל להדפסה</summary><div id="dlmenu"></div></details>
   <label class="pick" title="צבע הבסיס">בסיס <input type="color" id="basec" value="#14213d"></label>
@@ -226,7 +230,7 @@ async function init(){
   $('#ready').innerHTML=D.ready.map(R=>`<div class="card">${rd(R)}</div>`).join('');
   $('#dlmenu').innerHTML=D.ready.map(R=>`<a href="${R.zip}?v=${V}" download="ashdod-puzzle-1-${R.scale}-${V}.zip"><b>1:${nf(R.scale)}</b> · ${R.size_mm[0]} על ${R.size_mm[1]} מ"מ<br><span>לוח וחלקים, ${R.piece_plates+R.tray_plates} משטחים · ${R.zip_mb} MB</span></a>`).join('');
   table();show(0);
-  const go=p=>{document.body.className=p?'p-'+p:'';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.p===p))};
+  const go=p=>{document.body.className=p?'p-'+p:'';document.querySelectorAll('nav button').forEach(x=>{const on=x.dataset.p===p;x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')})};
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{go(b.dataset.p);history.replaceState(null,'',b.dataset.p?'#'+b.dataset.p:'./')});
   const h0=location.hash.slice(1);if(h0==='print'||h0==='compare')go(h0);
 }
